@@ -43,7 +43,7 @@ It works together with:
 
 **Skills**
 - This skill and [ios-logos-tweak](https://github.com/PoomSmart/ios-logos-tweak) by PoomSmart
-  (installed automatically by `setup.sh`).
+  (clone both; `setup.sh` adds it if missing).
 
 **Optional**
 - A GitHub account for source code and releases.
@@ -51,13 +51,14 @@ It works together with:
 
 ## Install
 
-1. On your Mac, clone this skill and run its setup. It installs PoomSmart's ios-logos-tweak next to
-   it and lists anything else missing on the Mac or the device:
+1. On your Mac, clone both skills **before** opening your agent (a skill added while a session is
+   running is only loaded by the next session), then run the setup check:
    ```bash
    git clone https://github.com/MeLlamoCarl/agentic-ios-tweak-workflow ~/.claude/skills/agentic-ios-tweak-workflow
+   git clone https://github.com/PoomSmart/ios-logos-tweak ~/.claude/skills/ios-logos-tweak
    ~/.claude/skills/agentic-ios-tweak-workflow/scripts/setup.sh
    ```
-   You can also skip the second command: the agent runs it the first time it uses the skill.
+   `setup.sh` lists anything missing on the Mac (and clones ios-logos-tweak if you skipped it).
 2. On the test device, add `https://mellamocarl.github.io/repo/` to Sileo, Zebra or Cydia and install
    **AgenticiDeviceControl** (or install the `.deb` from its
    [releases](https://github.com/MeLlamoCarl/AgenticiDeviceControl/releases)).

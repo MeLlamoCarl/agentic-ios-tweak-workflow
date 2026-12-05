@@ -65,8 +65,9 @@ Check once per session:
   AgenticiDeviceControl on the device (from its GitHub releases or the author's APT repo,
   `https://mellamocarl.github.io/repo/`) and respring once by hand; ask the user to do it if you
   cannot reach the device.
-- ios-logos-tweak is installed (`setup.sh` clones it into the skills folder). Until a new session
-  loads it, read `<skills>/ios-logos-tweak/SKILL.md` directly before writing hooks.
+- ios-logos-tweak is installed. If `setup.sh` had to clone it now, the running session cannot load it:
+  read `<skills>/ios-logos-tweak/SKILL.md` (and `reference.md`) directly before writing hooks, and
+  tell the user it loads by itself from the next session.
 - If the device does not answer, ask the user before blaming the network (VPNs, firewalls and
   network tools on their machine are common causes).
 
