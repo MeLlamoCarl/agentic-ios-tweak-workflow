@@ -1,11 +1,13 @@
 ---
 name: agentic-ios-tweak-workflow
-description: End-to-end workflow for an AI agent building iOS jailbreak tweaks with Theos - create the project from a template, build rootless and rootful packages, install on the test device, test it autonomously with AgenticiDeviceControl (aic - screenshots, taps, swipes, typing, buttons, respring without locking), then publish to GitHub releases and an APT repo with Sileo depictions. Personalized through a developer profile (author, package id prefix, device, repo, contacts) that the agent creates on first use and keeps learning into. Use when the user starts a new tweak, fixes or tests an existing one on a device, or releases one. For writing the hooks themselves, also use the ios-logos-tweak skill by PoomSmart.
+description: End-to-end workflow for an AI agent building iOS jailbreak tweaks with Theos on real jailbroken devices (not the Simulator) - create the project from a template, build rootless and rootful packages, install on the test device, test it autonomously with AgenticiDeviceControl (aic - screenshots, taps, swipes, typing, buttons, respring without locking), then publish to GitHub releases and an APT repo with Sileo depictions. Personalized through a developer profile (author, package id prefix, device, repo, contacts) that the agent creates on first use and keeps learning into. Use when the user starts a new tweak, fixes or tests an existing one on a device, or releases one. For writing the hooks themselves, also use the ios-logos-tweak skill by PoomSmart.
 ---
 
 # Agentic iOS tweak workflow
 
 From idea to published package, with the agent testing on the real device by itself.
+**Real jailbroken devices only**: tweaks do not run in the iOS Simulator, so never offer it as a
+way to test.
 Three pieces work together:
 
 - **This skill**: the workflow (create, build, install, test, publish).
