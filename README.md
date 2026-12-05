@@ -3,10 +3,6 @@
 An agent skill (Claude Code and other agents that read `SKILL.md` skills) for building iOS jailbreak
 tweaks end to end, **with the agent testing on the real device by itself**.
 
-> **Real devices only, not the iOS Simulator.** Jailbreak tweaks are injected into system processes
-> such as SpringBoard, which only happens on a jailbroken iPhone, iPad or iPod touch. The agent builds
-> on your Mac, installs the package on that device over SSH and checks the result on its screen.
-
 ```
 idea → project from template → build (rootless + rootful) → install → aic respring
      → agent opens, taps, types and screenshots on the device → fix → publish (GitHub + APT repo)
@@ -30,7 +26,8 @@ It works together with:
   for Settings panels).
 - `git`, and `gh auth login` done if you will publish to GitHub.
 - An SSH key that logs in to the device as root without a password (`ssh-copy-id root@<device>`).
-- An AI coding agent that loads skills, such as [Claude Code](https://claude.com/claude-code).
+- An AI coding agent that loads skills, such as [Claude Code](https://claude.com/claude-code),
+  [OpenAI Codex](https://github.com/openai/codex) or [Gemini CLI](https://github.com/google-gemini/gemini-cli).
 
 **Test device**
 - A jailbroken iPhone, iPad or iPod touch on iOS 15 or later, rootless (e.g. Dopamine, palera1n) or
