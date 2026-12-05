@@ -55,13 +55,18 @@ export THEOS=<theos> PATH="<theos>/bin:$PATH" THEOS_DEVICE_IP=<device_host> THEO
 # macOS: Theos needs GNU make 4+: brew install make, then PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH"
 ```
 
+Run `<skill>/scripts/setup.sh` on first use and whenever something seems missing. It installs or
+updates the companion skill **ios-logos-tweak** next to this one (a new session loads it), checks the
+Mac's tools, the profile and the device (SSH without password, `aic` present), and prints a `MISS`
+line with the fix for each gap. Fix what you can, and ask the user for the rest.
+
 Check once per session:
 - `ssh <device_user>@<device_host> 'aic info'` answers. If `aic` is missing, install
   AgenticiDeviceControl on the device (from its GitHub releases or the author's APT repo,
   `https://mellamocarl.github.io/repo/`) and respring once by hand; ask the user to do it if you
   cannot reach the device.
-- `~/.claude/skills/ios-logos-tweak` exists. If not, suggest
-  `git clone https://github.com/PoomSmart/ios-logos-tweak ~/.claude/skills/ios-logos-tweak`.
+- ios-logos-tweak is installed (`setup.sh` clones it into the skills folder). Until a new session
+  loads it, read `<skills>/ios-logos-tweak/SKILL.md` directly before writing hooks.
 - If the device does not answer, ask the user before blaming the network (VPNs, firewalls and
   network tools on their machine are common causes).
 

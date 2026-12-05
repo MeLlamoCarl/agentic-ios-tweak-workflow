@@ -42,7 +42,8 @@ It works together with:
   agent works: it can wake the screen but never unlocks a passcode.
 
 **Skills**
-- This skill and [ios-logos-tweak](https://github.com/PoomSmart/ios-logos-tweak) by PoomSmart.
+- This skill and [ios-logos-tweak](https://github.com/PoomSmart/ios-logos-tweak) by PoomSmart
+  (installed automatically by `setup.sh`).
 
 **Optional**
 - A GitHub account for source code and releases.
@@ -50,17 +51,19 @@ It works together with:
 
 ## Install
 
-1. On your Mac, install both skills:
+1. On your Mac, clone this skill and run its setup. It installs PoomSmart's ios-logos-tweak next to
+   it and lists anything else missing on the Mac or the device:
    ```bash
    git clone https://github.com/MeLlamoCarl/agentic-ios-tweak-workflow ~/.claude/skills/agentic-ios-tweak-workflow
-   git clone https://github.com/PoomSmart/ios-logos-tweak ~/.claude/skills/ios-logos-tweak
+   ~/.claude/skills/agentic-ios-tweak-workflow/scripts/setup.sh
    ```
+   You can also skip the second command: the agent runs it the first time it uses the skill.
 2. On the test device, add `https://mellamocarl.github.io/repo/` to Sileo, Zebra or Cydia and install
    **AgenticiDeviceControl** (or install the `.deb` from its
    [releases](https://github.com/MeLlamoCarl/AgenticiDeviceControl/releases)).
-3. Check from the Mac that the agent will be able to reach it:
+3. Check the whole setup, device included:
    ```bash
-   ssh root@<device> aic info
+   ~/.claude/skills/agentic-ios-tweak-workflow/scripts/setup.sh --device root@<device>
    ```
 4. Ask your agent to start a tweak. The first time, it asks a few questions to create your profile.
 
@@ -77,6 +80,7 @@ touches your profile.
 
 - `SKILL.md`: the workflow the agent follows.
 - `reference/aic.md`: testing on the device with `aic`, and lessons learned.
+- `scripts/setup.sh`: installs ios-logos-tweak and checks the Mac, the profile and the device.
 - `scripts/new-tweak.sh`: creates a tweak project from `template/` using your profile
   (`--prefs` adds a Settings panel).
 - `template/`: Theos project (rootless by default, rootful with `ROOTFUL=1`).
