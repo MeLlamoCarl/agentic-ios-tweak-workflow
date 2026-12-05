@@ -1,0 +1,9 @@
+Package: __ID__
+Name: __NAME__
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: __DESC__
+Maintainer: __AUTHOR__
+Author: __AUTHOR__
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)__PREFS_DEPENDS__

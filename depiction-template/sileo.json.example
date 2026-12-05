@@ -1,0 +1,42 @@
+{
+  "minVersion": "0.4",
+  "class": "DepictionTabView",
+  "headerImage": "",
+  "tintColor": "#007AFF",
+  "tabs": [
+    {
+      "tabname": "Details",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionScreenshotsView",
+          "itemCornerRadius": 12,
+          "itemSize": "{320, 224}",
+          "screenshots": [
+            { "url": "<APT_REPO_URL>/depictions/<ID>/screenshots/<shot-1>.jpg", "accessibilityText": "<what it shows>" }
+          ]
+        },
+        { "class": "DepictionMarkdownView", "markdown": "<Description in markdown. Features as a list. No changelog here.>" },
+        { "class": "DepictionSeparatorView" },
+        { "class": "DepictionTableTextView", "title": "Version", "text": "<1.0.0>" },
+        { "class": "DepictionTableTextView", "title": "Devices", "text": "<iPhone, iPad, iPod touch>" },
+        { "class": "DepictionTableTextView", "title": "Compatibility", "text": "<iOS 15+, rootless and rootful>" },
+        { "class": "DepictionTableTextView", "title": "Tested on", "text": "<device_desc from the profile>" },
+        { "class": "DepictionTableTextView", "title": "Developer", "text": "<author>" },
+        { "class": "DepictionTableTextView", "title": "License", "text": "<license>" },
+        { "class": "DepictionTableButtonView", "title": "Source Code", "action": "https://github.com/<github>/<Project>", "openExternal": true },
+        { "class": "DepictionSeparatorView" },
+        { "class": "DepictionHeaderView", "title": "Contact" },
+        { "class": "DepictionTableButtonView", "title": "<contact label>", "action": "<contact url>", "openExternal": true }
+      ]
+    },
+    {
+      "tabname": "Changelog",
+      "class": "DepictionStackView",
+      "views": [
+        { "class": "DepictionSubheaderView", "title": "<1.0.0>", "useBoldText": true },
+        { "class": "DepictionMarkdownView", "markdown": "First release." }
+      ]
+    }
+  ]
+}

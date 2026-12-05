@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="../../favicon.png">
+<title><Name></title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; margin: 0; padding: 20px; max-width: 640px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  header img { width: 64px; height: 64px; border-radius: 14px; }
+  h1 { font-size: 22px; margin: 0; }
+  .sub { color: #8e8e93; font-size: 14px; }
+  h2 { font-size: 17px; margin-top: 24px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td { padding: 6px 0; border-bottom: 1px solid rgba(128,128,128,.25); }
+  td:last-child { text-align: right; color: #8e8e93; }
+  a { color: #8e8e93; }
+  code { font-size: 14px; }
+  .shots { display: flex; gap: 10px; overflow-x: auto; padding: 8px 0; }
+  .shots img { height: 200px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <div><h1><Name></h1><div class="sub">by <author></div></div>
+</header>
+<p><Description.></p>
+<div class="shots">
+  <img src="screenshots/<shot-1>.jpg" alt="<what it shows>">
+</div>
+<ul>
+  <li><b><Feature></b>: <what it does>.</li>
+</ul>
+<h2>Details</h2>
+<table>
+  <tr><td>Version</td><td><...></td></tr>
+  <tr><td>Devices</td><td><...></td></tr>
+  <tr><td>Compatibility</td><td><...></td></tr>
+  <tr><td>Tested on</td><td><...></td></tr>
+  <tr><td>License</td><td><...></td></tr>
+</table>
+<p><a href="https://github.com/<github>/<Project>">Source code on GitHub</a></p>
+<h2>Contact</h2>
+<p><a href="<contact url>"><contact label></a></p>
+</body>
+</html>

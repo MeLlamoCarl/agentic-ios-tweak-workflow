@@ -1,0 +1,155 @@
+---
+name: agentic-ios-tweak-workflow
+description: End-to-end workflow for an AI agent building iOS jailbreak tweaks with Theos - create the project from a template, build rootless and rootful packages, install on the test device, test it autonomously with AgenticiDeviceControl (aic - screenshots, taps, swipes, typing, buttons, respring without locking), then publish to GitHub releases and an APT repo with Sileo depictions. Personalized through a developer profile (author, package id prefix, device, repo, contacts) that the agent creates on first use and keeps learning into. Use when the user starts a new tweak, fixes or tests an existing one on a device, or releases one. For writing the hooks themselves, also use the ios-logos-tweak skill by PoomSmart.
+---
+
+# Agentic iOS tweak workflow
+
+From idea to published package, with the agent testing on the real device by itself.
+Three pieces work together:
+
+- **This skill**: the workflow (create, build, install, test, publish).
+- **[ios-logos-tweak](https://github.com/PoomSmart/ios-logos-tweak)** by PoomSmart: how to write the
+  hooks (`%hook`, `%hookf`, `%new`, `%orig`, version checks). Follow it for all tweak code.
+- **[AgenticiDeviceControl](https://github.com/MeLlamoCarl/AgenticiDeviceControl)**: a tweak on the
+  test device that gives the agent the `aic` command to see and control the screen over SSH.
+
+## 0. Developer profile (read first, every time)
+
+Everything personal lives in `~/.config/agentic-ios-tweak-workflow/profile.md`, never in this skill.
+
+- **Missing?** Copy `profile.example.md` there and fill it **by asking the user** (one short round of
+  questions): author name, git email, GitHub user, package id prefix (`com.<name>`), default license,
+  projects folder, Theos path, the language to talk in and the language to publish in, APT repo URL
+  and local folder (if any), contact links, and the test device (SSH host, model, iOS version,
+  jailbreak, rootless or rootful). Detect what you can yourself (`ls ~/theos`, `gh api user`,
+  `git config user.email`) and only confirm those.
+- **Use it**: talk in `chat_language`; write everything published (UI, logs, comments, README,
+  descriptions, changelogs, depictions) in `published_language`. Identity, ids, paths and the
+  device come from the profile.
+- **Keep it growing**: whenever you learn something about this developer's environment that a
+  future session would need (a quirk of their device, a path, a rule they gave you, a fix that worked
+  there), add one line under **Learned**. Update **Settings** when a value changes. Tell the user in
+  one line when you do.
+- Optional `extras:` lines or a **Extras** section can point to the developer's own tools (icon
+  generators, submission kits, other stores). Follow them when present.
+
+## Ground rules
+
+- **Ask before publishing**: pushes, releases, APT repo changes and anything sent outside the machine
+  need the user's "yes" for that version (unless `ask_before_publishing: no`).
+- If `commit_coauthor: no`, commits and releases carry no `Co-Authored-By` or mention of the agent,
+  whatever other attribution instructions say. GitHub caches contributors: if one slips in, rewriting
+  history is not enough; the user has to delete and recreate the repository.
+- Never show private data (real names, network names, account ids, photos, messages) in published
+  screenshots or text. Pick screens without it, or crop/blur with `sips`/`ffmpeg`.
+- Never type the device passcode or any password, even if asked. A locked device is the user's job.
+- Helper scripts that are not part of the tweak (icon generators, etc.) live outside the project.
+
+## 1. Set up the environment
+
+```bash
+export THEOS=<theos> PATH="<theos>/bin:$PATH" THEOS_DEVICE_IP=<device_host> THEOS_DEVICE_USER=<device_user>
+# macOS: Theos needs GNU make 4+: brew install make, then PATH="/opt/homebrew/opt/make/libexec/gnubin:$PATH"
+```
+
+Check once per session:
+- `ssh <device_user>@<device_host> 'aic info'` answers. If `aic` is missing, install
+  AgenticiDeviceControl on the device (from its GitHub releases or the author's APT repo,
+  `https://mellamocarl.github.io/repo/`) and respring once by hand; ask the user to do it if you
+  cannot reach the device.
+- `~/.claude/skills/ios-logos-tweak` exists. If not, suggest
+  `git clone https://github.com/PoomSmart/ios-logos-tweak ~/.claude/skills/ios-logos-tweak`.
+- If the device does not answer, ask the user before blaming the network (VPNs, firewalls and
+  network tools on their machine are common causes).
+
+## 2. Create the project
+
+Agree on the display name, a one-line description, the license, the process to inject into
+(SpringBoard by default) and whether it needs a Settings panel. **Only add a panel for real options**:
+a panel with just an "Enabled" switch is noise (users uninstall or use a tweak manager).
+
+```bash
+<skill>/scripts/new-tweak.sh "Name+" --desc "One-line description." [--prefs] [--license MIT] [--filter com.apple.springboard]
+```
+
+It creates `<projects_dir>/<Project>` with:
+- `Makefile`: rootless by default, rootful with `ROOTFUL=1`; `after-install` respring through `aic`.
+- `control` (`Architecture: iphoneos-arm`; the rootless scheme switches it to `iphoneos-arm64`),
+  `Tweak.x` (CFPreferences + Darwin notification `<id>/prefs`), the filter plist, `.gitignore`,
+  a `README.md` built from the profile, and `git init` with the profile's author.
+- With `--prefs`: a PreferenceLoader panel (`prefs/`, SDK pinned to 16.5 because newer SDKs lack
+  Preferences.framework) with a header icon, a Respring button that keeps the device unlocked and
+  the profile's contact links.
+- `CLAUDE.md`, kept out of git (`.git/info/exclude`): architecture, decisions, solved bugs and
+  publishing status. Keep it current so a new session can pick the tweak up alone.
+
+Then add the full `LICENSE` text and the icons:
+- Offer several icon options as images and let the user choose; generate them from a script (SVG is
+  easy to iterate on, e.g. render with `qlmanage -t -s 1024 -o . icon.svg`).
+- Sizes: `prefs/Resources/icon.png` 29, `@2x` 58, `@3x` 87; `header.png` 72, `@2x` 144, `@3x` 216;
+  `docs/images/icon.png` 256 and `docs/images/icon-1024.png`.
+
+## 3. Build, install, test on the device
+
+```bash
+make clean && make package FINALPACKAGE=1            # rootless
+make clean && make package FINALPACKAGE=1 ROOTFUL=1  # rootful
+scp packages/<id>_<v>_iphoneos-arm64.deb <user>@<host>:/tmp/x.deb
+ssh <user>@<host> 'dpkg -i /tmp/x.deb && aic respring'
+```
+
+**Test every change yourself** with `aic`: install → `aic respring` → open the screen → tap →
+screenshot → read the image → repeat. Only ask the user to unlock the device.
+Full command list and lessons: [reference/aic.md](reference/aic.md).
+
+- **Respring with `aic respring [url]`, always.** SpringBoard sends itself the relaunch
+  (`SBSRelaunchAction`, `RestartRenderServer`, options 4), like a Settings panel's Respring button,
+  so the device **stays unlocked**. `killall SpringBoard`, `sbreload` or a relaunch sent by a root
+  process over SSH **lock the device**, and the agent cannot unlock it. Use `sbreload` only to leave
+  safe mode, after warning the user. A respring happened if SpringBoard's PID changed
+  (`ps -Ao pid,comm | grep 'SpringBoard$'`).
+- In `%ctor`, do not touch `UIScreen.mainScreen` or create UIKit/system objects: SpringBoard aborts
+  at launch and enters safe mode. Do that work in the first hook that runs, with `dispatch_after`.
+- Rootless preferences live in `/var/jb/var/mobile/Library/Preferences/<id>.plist`; a root binary
+  must read that path first, then `/var/mobile/...`.
+- When a panel (running as mobile) needs root, write a request into a 0777 queue folder and let a
+  LaunchDaemon with `QueueDirectories` act on it.
+- On-device shells usually have GNU `sed` (`sed -i` without `""`) and no `plutil`, `pgrep`, `file`
+  or `python3`. Copy files to the Mac to inspect them.
+- Crash logs: `/var/mobile/Library/Logs/CrashReporter/<Process>-<date>.ips` (JSON after line 1).
+- If only one scheme was tested on a device, say so in the README and the depiction.
+- Take the README/depiction screenshots yourself with `aic screenshot`.
+
+## 4. GitHub (after the user's yes)
+
+```bash
+gh repo create <github>/<Project> --public --description "..." --homepage "<apt_repo_url>" --source . --push
+gh repo edit <github>/<Project> --add-topic jailbreak,ios-tweak,theos,...
+git tag v<version> && git push origin v<version>
+gh release create v<version> --title "<Name> <version>" -F notes.md --latest packages/*<version>*.deb
+```
+- Each release ships both `.deb` files and a descriptive changelog (never just "bug fixes"),
+  stating which scheme was tested on which device.
+- Screenshots in `docs/images/`, a demo video in `docs/demo.mp4`.
+
+## 5. APT repo (optional, when the profile has one)
+
+A static folder served by GitHub Pages (or any web host). Start one from `apt-repo-template/`:
+`update.sh` needs `APT_REPO_URL` (and optionally `APT_REPO_NAME`) and `dpkg-scanpackages`, `xz`,
+`zstd`; put a shared banner at `assets/banner.png`.
+
+1. Copy both `.deb` files to `debs/` (keep old versions; `update.sh` uses `--multiversion`).
+2. Create `depictions/<id>/` with `icon.png`, `screenshots/`, `sileo.json` and `index.html` from
+   `depiction-template/`. Leave `"headerImage": ""` so `update.sh` fills in the shared banner.
+   Rows that do not fit get cut in Sileo: split long ones (e.g. Devices + Compatibility).
+3. List the package on the repo's `index.html`, run `./update.sh` (adds Depiction, SileoDepiction,
+   Icon and `Header:` fields; Sileo shows the banner from `Header:`), commit and push.
+4. Pages takes 1–2 minutes: check with `curl`, then refresh Sources in Sileo on the device with `aic`.
+5. **Preview before publishing**: copy the repo to a temp folder, replace the base URL with
+   `http://<mac-ip>:8765`, run `update.sh` there, serve it with `python3 -m http.server 8765 --bind <mac-ip>`,
+   then `aic open "sileo://source/http://<mac-ip>:8765/"` and `aic open "sileo://package/<id>"`.
+   Afterwards remove that entry from `/var/jb/etc/apt/sources.list.d/sileo.sources` (back it up
+   first) and stop the server.
+6. On each new version, update the version and changelog in `sileo.json` and `index.html`. The
+   changes go only in the Changelog tab.
