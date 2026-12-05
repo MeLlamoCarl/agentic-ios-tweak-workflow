@@ -97,9 +97,12 @@ mkdir -p docs/images
 git init -q -b main
 git config user.name "$AUTHOR"
 [ -n "$EMAIL" ] && git config user.email "$EMAIL"
-# Project notes for the agent: kept out of git.
-echo "CLAUDE.md" >> .git/info/exclude
-cat > CLAUDE.md <<EOF2
+# Project notes for the agent: AGENTS.md (read by Codex and most agents), plus CLAUDE.md and
+# GEMINI.md that import it for Claude Code and Gemini CLI. All kept out of git.
+printf 'AGENTS.md\nCLAUDE.md\nGEMINI.md\n' >> .git/info/exclude
+printf '@AGENTS.md\n' > CLAUDE.md
+printf '@AGENTS.md\n' > GEMINI.md
+cat > AGENTS.md <<EOF2
 # $NAME ($ID)
 
 $DESC

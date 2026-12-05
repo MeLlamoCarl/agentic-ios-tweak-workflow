@@ -1,6 +1,6 @@
 # agentic-ios-tweak-workflow
 
-An agent skill (Claude Code and other agents that read `SKILL.md` skills) for building iOS jailbreak
+An agent skill (any AI coding agent that reads `SKILL.md` skills: Claude Code, Codex, Gemini CLI and others) for building iOS jailbreak
 tweaks end to end, **with the agent testing on the real device by itself**.
 
 ```
@@ -48,20 +48,32 @@ It works together with:
 
 ## Install
 
-1. On your Mac, clone both skills **before** opening your agent (a skill added while a session is
-   running is only loaded by the next session), then run the setup check:
+1. On your Mac, pick your agent's skills folder:
+
+   | Agent | Skills folder |
+   | --- | --- |
+   | Claude Code | `~/.claude/skills` |
+   | OpenAI Codex | `~/.codex/skills` |
+   | Gemini CLI | `~/.gemini/skills` |
+   | Other agents | Their skills folder, or any folder: tell the agent to read `SKILL.md` |
+
+   Check your agent's documentation if the folder has changed. Then clone both skills there
+   **before** opening the agent (a skill added while a session is running is only loaded by the next
+   session), and run the setup check:
    ```bash
-   git clone https://github.com/MeLlamoCarl/agentic-ios-tweak-workflow ~/.claude/skills/agentic-ios-tweak-workflow
-   git clone https://github.com/PoomSmart/ios-logos-tweak ~/.claude/skills/ios-logos-tweak
-   ~/.claude/skills/agentic-ios-tweak-workflow/scripts/setup.sh
+   SKILLS=~/.claude/skills   # your agent's folder from the table
+   git clone https://github.com/MeLlamoCarl/agentic-ios-tweak-workflow "$SKILLS/agentic-ios-tweak-workflow"
+   git clone https://github.com/PoomSmart/ios-logos-tweak "$SKILLS/ios-logos-tweak"
+   "$SKILLS/agentic-ios-tweak-workflow/scripts/setup.sh"
    ```
-   `setup.sh` lists anything missing on the Mac (and clones ios-logos-tweak if you skipped it).
+   `setup.sh` lists anything missing on the Mac (and clones ios-logos-tweak next to this skill if you
+   skipped it). Using more than one agent? Clone once and symlink the folders into the others.
 2. On the test device, add `https://mellamocarl.github.io/repo/` to Sileo, Zebra or Cydia and install
    **AgenticiDeviceControl** (or install the `.deb` from its
    [releases](https://github.com/MeLlamoCarl/AgenticiDeviceControl/releases)).
 3. Check the whole setup, device included:
    ```bash
-   ~/.claude/skills/agentic-ios-tweak-workflow/scripts/setup.sh --device root@<device>
+   "$SKILLS/agentic-ios-tweak-workflow/scripts/setup.sh" --device root@<device>
    ```
 4. Ask your agent to start a tweak. The first time, it asks a few questions to create your profile.
 
@@ -80,7 +92,8 @@ touches your profile.
 - `reference/aic.md`: testing on the device with `aic`, and lessons learned.
 - `scripts/setup.sh`: installs ios-logos-tweak and checks the Mac, the profile and the device.
 - `scripts/new-tweak.sh`: creates a tweak project from `template/` using your profile
-  (`--prefs` adds a Settings panel).
+  (`--prefs` adds a Settings panel). Project notes go in `AGENTS.md`, imported by `CLAUDE.md` and
+  `GEMINI.md`, so every agent reads the same notes.
 - `template/`: Theos project (rootless by default, rootful with `ROOTFUL=1`).
 - `depiction-template/`: Sileo (`sileo.json`) and web depictions.
 - `apt-repo-template/update.sh`: rebuilds `Packages`/`Release` for a static APT repo (GitHub Pages).

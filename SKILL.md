@@ -89,8 +89,11 @@ It creates `<projects_dir>/<Project>` with:
 - With `--prefs`: a PreferenceLoader panel (`prefs/`, SDK pinned to 16.5 because newer SDKs lack
   Preferences.framework) with a header icon, a Respring button that keeps the device unlocked and
   the profile's contact links.
-- `CLAUDE.md`, kept out of git (`.git/info/exclude`): architecture, decisions, solved bugs and
-  publishing status. Keep it current so a new session can pick the tweak up alone.
+- `AGENTS.md` with the project notes (architecture, decisions, solved bugs, publishing status), plus
+  `CLAUDE.md` and `GEMINI.md` that only import it (`@AGENTS.md`), so Codex, Claude Code and Gemini CLI
+  all read the same notes. All three stay out of git (`.git/info/exclude`). Keep `AGENTS.md` current
+  so a new session, with any agent, can pick the tweak up alone. Older projects may keep their notes
+  in `CLAUDE.md`: read whichever exists.
 
 Then add the full `LICENSE` text and the icons:
 - Offer several icon options as images and let the user choose; generate them from a script (SVG is

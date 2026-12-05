@@ -3,10 +3,10 @@
 # reports what is missing on the Mac. Safe to run again: it only updates what is already there.
 # Usage: setup.sh [--device root@<host>]
 set -uo pipefail
-HERE="$(cd "$(dirname "$0")/.." && pwd)"
-SKILLS_DIR="$(dirname "$(cd "$HERE" && pwd -P)")"
-# When this skill is a symlink into ~/.claude/skills, install next to the link, not the target.
-[ -d "$HOME/.claude/skills" ] && [ -e "$HOME/.claude/skills/$(basename "$HERE")" ] && SKILLS_DIR="$HOME/.claude/skills"
+# The skills folder is wherever this skill was installed (by any agent): the companion skill goes
+# next to it. Paths are kept logical, so a symlinked install puts it next to the link.
+HERE="$(cd "$(dirname "$0")/.." && pwd -L)"
+SKILLS_DIR="${AITW_SKILLS_DIR:-$(dirname "$HERE")}"
 LOGOS="$SKILLS_DIR/ios-logos-tweak"
 DEVICE=""
 [ "${1:-}" = "--device" ] && DEVICE="${2:-}"
