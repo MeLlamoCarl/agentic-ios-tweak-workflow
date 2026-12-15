@@ -13,6 +13,8 @@ ssh $H 'aic tap 766 368; sleep .4; aic screenshot /tmp/s.jpg'
 | Command | Use |
 | --- | --- |
 | `aic screenshot [f.jpg\|f.png] [--full] [--native]` | Capture in points (`--full`: native pixels, `--native`: no rotation). `.jpg` is lighter. |
+| `aic record [sec=3] [out.mp4] [--fps 30]` | Hardware H.264 recording + JSON metrics (`effective_fps`, `max_freeze_ms`, `p95_unique_interval_ms`, `stutter_events`). |
+| `aic stream start\|stop\|status [--port 8765] [--fps 20] [--quality 0.7]` | Live HTTP MJPEG server (`/` viewer, `/stream` MJPEG, `/frame` fast JPEG, `/metrics` JSON). |
 | `aic tap X Y` · `doubletap X Y` · `longpress X Y [s]` | Touches. |
 | `aic swipe X1 Y1 X2 Y2 [s]` · `drag X1 Y1 X2 Y2 [s] [hold]` | Swipe / hold then move. |
 | `aic type "text"` · `aic key cmd+a backspace` | Keyboard (non-ASCII text is pasted). |
@@ -23,6 +25,8 @@ ssh $H 'aic tap 766 368; sleep .4; aic screenshot /tmp/s.jpg'
 ## Lessons
 
 - **Look at every screenshot** before the next touch. Wait 1–1.5 s after animations.
+- **Testing motion, animations or frame drops**: use `aic record 3 /tmp/clip.mp4 --fps 30` (or `--fps 60`) instead of looping `aic screenshot`. Read the JSON metrics (`effective_fps`, `max_freeze_ms`, `p95_unique_interval_ms`, `stutter_events`) first, then pull `/tmp/clip.mp4` and generate a timestamped filmstrip with `ffmpeg` (`-vf "fps=4,scale=320:-1,tile=4x3"`) to inspect visual continuity.
+- **Live view / fast snapshots (`aic stream`)**: binds to `127.0.0.1` only (not exposed on Wi-Fi/LAN). Start with `ssh $H 'aic stream start --port 8765 --fps 20'`, then forward over SSH (`ssh -N -L 8765:127.0.0.1:8765 $H`) and open `http://127.0.0.1:8765/` (or pull single JPEG frames via `curl http://127.0.0.1:8765/frame`). Capture only runs while a client is connected (0% idle CPU); stop with `aic stream stop`.
 - Downscale big captures on the Mac before reading them: `sips -Z 700 s.jpg`.
 - `"locked": true` → do not try to unlock (never type a passcode). `aic button home` wakes the
   screen; ask the user to unlock. The passcode screen captures as black (iOS protects it).

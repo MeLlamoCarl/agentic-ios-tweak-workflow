@@ -131,6 +131,41 @@ Full command list and lessons: [reference/aic.md](reference/aic.md).
 - Crash logs: `/var/mobile/Library/Logs/CrashReporter/<Process>-<date>.ips` (JSON after line 1).
 - If only one scheme was tested on a device, say so in the README and the depiction.
 - Take the README/depiction screenshots yourself with `aic screenshot`.
+- **Repeatable test harness over blind taps:** list rows reorder between runs, so add a one-shot
+  debug user default to the app (e.g. `debugAutoConnect -string <target>`, consumed on read) and
+  drive build -> deploy -> trigger -> soak -> screenshots -> logs -> metrics line from one script.
+  Put every experimental knob behind a user default so variants run without rebuilding. Wrap
+  each `ssh`/`aic` in `timeout 20` (`aic screenshot` can hang).
+- **A run only counts if the session really happened:** check a server-side activity signal (log
+  lines, identical screenshot sizes = stale) before reading metrics, and use real motion content
+  (a local animated page beats a web video that may be unavailable).
+- **Compare with Apple's own client before guessing:** when a protocol path misbehaves, run the
+  native viewer against the same host and diff its logs; it can reveal the platform uses a
+  different path entirely.
+- **Check link type when one host works and another fails:** wired vs Wi-Fi loss explains
+  "only on that Mac" bugs in real-time media.
+
+### Supervising subagents on device work
+- Subagents are a smaller model: check their transcript and artifacts every ~25 min and steer
+  early; never let one run all night unchecked.
+- They often lack vision: give them numeric success signals and verify screenshots yourself.
+- Reject any private selector/key they did not prove exists (runtime `respondsToSelector` log or
+  `ipsw dyld symaddr`); guarded calls to invented selectors silently do nothing.
+- Give each one a proven harness and one change per run; offline RE tasks can run in parallel
+  with device tasks, two device tasks cannot.
+- Re-verify every success claim yourself before reporting: rebuild and rerun both sides and
+  compare hashes, and read a clock/frame counter in two screenshots; "session alive" or "no
+  errors" often hides a frozen picture, and growing queues (e.g. `rxq`) hide latency.
+- Forbid them `lldb`/debugger attach (pops a password dialog on the user's Mac) and `osascript`
+  control of other apps (TCC prompt); if a prompt appears, dismiss it with Cancel/Don't Allow.
+- Before any device run check `aic info` for `locked:true` and stop: a locked iPad makes every
+  launch fail silently and the subagent burns the run on guesses.
+- Switch the delegation model in `~/.hermes/config.yaml` `delegation:` when the provider returns
+  429s; relaunch the lost task with the partial transcript path in its context.
+
+### Reverse engineering Apple private code
+When porting an Apple codec/protocol, build an oracle first and validate bit-exact on real
+captures: [references/apple-private-oracle.md](references/apple-private-oracle.md).
 
 ## 4. GitHub (after the user's yes)
 
