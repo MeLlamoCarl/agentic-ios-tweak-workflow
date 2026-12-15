@@ -13,7 +13,8 @@ ssh $H 'aic tap 766 368; sleep .4; aic screenshot /tmp/s.jpg'
 | Command | Use |
 | --- | --- |
 | `aic screenshot [f.jpg\|f.png] [--full] [--native]` | Capture in points (`--full`: native pixels, `--native`: no rotation). `.jpg` is lighter. |
-| `aic record [sec=3] [out.mp4] [--fps 30]` | Hardware H.264 recording + JSON metrics (`effective_fps`, `max_freeze_ms`, `p95_unique_interval_ms`, `stutter_events`). |
+| `aic record [sec=3] [out.mp4] [--fps 30] [--audio] [--pid PID]` | Hardware H.264 recording (+ optional AAC system/process audio) and FPS/stutter/audio JSON metrics. |
+| `aic audio [sec=3] [out.m4a\|out.wav] [--pid PID]` | System-wide or per-PID audio capture via `ATAudioTap` + `AudioQueue` (zero UI indicators) with `peak_dbfs`, `rms_dbfs`, `silence_pct`, `has_audio`, `clipped_samples` JSON. |
 | `aic stream start\|stop\|status [--port 8765] [--fps 20] [--quality 0.7]` | Live HTTP MJPEG server (`/` viewer, `/stream` MJPEG, `/frame` fast JPEG, `/metrics` JSON). |
 | `aic tap X Y` · `doubletap X Y` · `longpress X Y [s]` | Touches. |
 | `aic swipe X1 Y1 X2 Y2 [s]` · `drag X1 Y1 X2 Y2 [s] [hold]` | Swipe / hold then move. |
