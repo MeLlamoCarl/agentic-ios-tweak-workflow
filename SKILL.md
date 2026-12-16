@@ -199,3 +199,41 @@ A static folder served by GitHub Pages (or any web host). Start one from `apt-re
    first) and stop the server.
 6. On each new version, update the version and changelog in `sileo.json` and `index.html`. The
    changes go only in the Changelog tab.
+
+## 6. Local capabilities & contributing back
+
+Both this skill and `AgenticiDeviceControl` are open to community contributions while keeping each
+developer's local setup safe and private.
+
+### Private-first storage (no loss on updates)
+- Personal notes, device-specific workarounds, custom gestures and local extensions live in
+  `~/.config/agentic-ios-tweak-workflow/local/` (outside git) or in a gitignored `local/` folder
+  inside the repo. Upstream `git pull` never overwrites them.
+- Track each local capability with a small header (`status: local | pr-open | local-only`, optional
+  `pr_url:`).
+
+### Suggesting a PR (copy, never move)
+When you learn something reusable that would help other developers (a new workflow step, a fix for
+an iOS version, device model or jailbreak, a new `aic` capability, or a reusable gesture):
+1. **Save it in `local/` first** so the user can use it immediately.
+2. **Suggest opening a PR** to `MeLlamoCarl/agentic-ios-tweak-workflow` or
+   `MeLlamoCarl/AgenticiDeviceControl`. Clearly state:
+   - What the new capability or fix does.
+   - Which devices, iOS versions, and jailbreaks it helps.
+3. **If the user declines**, mark the local entry `status: local-only` and do not suggest it again.
+4. **If the user accepts**:
+   - **Copy, never move**: keep the working copy in `local/` (`status: pr-open`, `pr_url: ...`) so
+     the user never loses it if the PR is declined or before it is merged.
+   - **Sanitize before copying**: strip all IPs, hostnames, real names, Apple IDs, local paths,
+     credentials, private tweak names, and screenshots with personal data.
+   - Create a dedicated branch on the user's fork, apply the sanitized change to the base skill or
+     tweak, show the exact diff to the user, and open the PR only after explicit confirmation.
+5. **After the PR is resolved**:
+   - **Merged**: once the user pulls upstream and the change is confirmed in the base repo, offer to
+     remove the redundant `local/` copy.
+   - **Closed / declined**: keep the `local/` copy intact and mark it `status: local-only`.
+
+### Maintainer workflow (`CHANGELOG.md`)
+- If `profile.md` has `maintainer: yes` (or `github: MeLlamoCarl`), skip the PR-suggestion flow:
+  edit the base skill/tweak directly and log every update in `CHANGELOG.md` so changes stay
+  transparent for all users.

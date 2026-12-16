@@ -32,6 +32,8 @@ scheme: rootless
 # Git and publishing rules.
 commit_coauthor: no
 ask_before_publishing: yes
+# Set to yes only if you are the upstream maintainer (edits base repo + CHANGELOG.md directly).
+maintainer: no
 
 ## Learned
 
