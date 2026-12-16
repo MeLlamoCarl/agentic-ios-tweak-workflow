@@ -18,6 +18,8 @@ ssh $H 'aic tap 766 368; sleep .4; aic screenshot /tmp/s.jpg'
 | `aic stream start\|stop\|status [--port 8765] [--fps 20] [--quality 0.7]` | Live HTTP MJPEG server (`/` viewer, `/stream` MJPEG, `/frame` fast JPEG, `/metrics` JSON). |
 | `aic tap X Y` · `doubletap X Y` · `longpress X Y [s]` | Touches. |
 | `aic swipe X1 Y1 X2 Y2 [s]` · `drag X1 Y1 X2 Y2 [s] [hold]` | Swipe / hold then move. |
+| `aic gesture <name> [options]` | Predefined multi-touch & system gestures: `control-center`, `notification-center`, `home`, `app-switcher` (`--fingers 3`), `next-app` / `prev-app` (`--fingers 1\|3`), `spotlight`, `back`, `scroll up\|down\|left\|right [--fingers 1\|2]`, `pinch-in` / `pinch-out`, `rotate`, or `custom <file.json\|json>` (1–5 finger keyframes). |
+| `aic touches on\|off\|status` | Toggle on-screen touch visualizer (colored numbered dots + trails above apps & Control Center; off by default, or pass `--show-touches` to any touch/gesture command). |
 | `aic type "text"` · `aic key cmd+a backspace` | Keyboard (non-ASCII text is pasted). |
 | `aic button home\|lock\|volup\|voldown\|mute` | `home` also wakes the screen. |
 | `aic open <bundle id\|url>` | `com.apple.Preferences`, `prefs:root=General`, `sileo://package/<id>`. |
