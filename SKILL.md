@@ -1,6 +1,6 @@
 ---
 name: agentic-ios-tweak-workflow
-description: End-to-end workflow for an AI agent building iOS jailbreak tweaks with Theos on real jailbroken devices (not the Simulator) - create the project from a template, build rootless and rootful packages, install on the test device, test it autonomously with AgenticiDeviceControl (aic - screenshots, taps, swipes, typing, buttons, respring without locking), then publish to GitHub releases and an APT repo with Sileo depictions. Personalized through a developer profile (author, package id prefix, device, repo, contacts) that the agent creates on first use and keeps learning into. Use when the user starts a new tweak, fixes or tests an existing one on a device, or releases one. For writing the hooks themselves, also use the ios-logos-tweak skill by PoomSmart.
+description: End-to-end workflow for an AI agent building iOS jailbreak tweaks with Theos on real jailbroken devices (not the Simulator) - create the project from a template, build rootless and rootful packages, install on the test device, test it autonomously with AgenticiDeviceControl (aic - screenshots, taps, swipes, typing, buttons, respring without locking). Publishing (GitHub repo, README, releases, APT repo) is in the separate ios-tweak-publishing skill. Personalized through a developer profile (author, package id prefix, device, repo, contacts) that the agent creates on first use and keeps learning into. Use when the user starts a new tweak, fixes or tests an existing one on a device. For releasing, use ios-tweak-publishing. For writing the hooks themselves, also use the ios-logos-tweak skill by PoomSmart.
 ---
 
 # Agentic iOS tweak workflow
@@ -10,7 +10,7 @@ From idea to published package, with the agent testing on the real device by its
 way to test.
 Three pieces work together:
 
-- **This skill**: the workflow (create, build, install, test, publish).
+- **This skill**: the workflow (create, build, install, test); publishing is `ios-tweak-publishing`.
 - **[ios-logos-tweak](https://github.com/PoomSmart/ios-logos-tweak)** by PoomSmart: how to write the
   hooks (`%hook`, `%hookf`, `%new`, `%orig`, version checks). Follow it for all tweak code.
 - **[AgenticiDeviceControl](https://github.com/MeLlamoCarl/AgenticiDeviceControl)**: a tweak on the
@@ -96,8 +96,14 @@ It creates `<projects_dir>/<Project>` with:
   in `CLAUDE.md`: read whichever exists.
 
 Then add the full `LICENSE` text and the icons:
-- Offer several icon options as images and let the user choose; generate them from a script (SVG is
-  easy to iterate on, e.g. render with `qlmanage -t -s 1024 -o . icon.svg`).
+- Offer several icon options as images and let the user choose. Keep designs bold and minimal
+  (1–2 large iconic elements filling the canvas, never miniature UI mockups or fine details) —
+  tweak icons render very small in Sileo, Havoc, and Settings.
+- When an icon includes iOS system elements (status bar clock, SF Symbols, iOS battery), render
+  natively on macOS via a Swift/AppKit script (`NSFont.systemFont(ofSize:weight:.semibold)`,
+  `NSImage(systemSymbolName:...)`, and a translucent-shell + partial solid-fill iOS battery pill)
+  rather than SVG + `qlmanage`, which falls back to generic fonts and crude approximations. Use SVG
+  + `qlmanage -t -s 1024 -o . icon.svg` only for purely geometric artwork.
 - Sizes: `prefs/Resources/icon.png` 29, `@2x` 58, `@3x` 87; `header.png` 72, `@2x` 144, `@3x` 216;
   `docs/images/icon.png` 256 and `docs/images/icon-1024.png`.
 
@@ -129,8 +135,6 @@ Full command list and lessons: [reference/aic.md](reference/aic.md).
 - On-device shells usually have GNU `sed` (`sed -i` without `""`) and no `plutil`, `pgrep`, `file`
   or `python3`. Copy files to the Mac to inspect them.
 - Crash logs: `/var/mobile/Library/Logs/CrashReporter/<Process>-<date>.ips` (JSON after line 1).
-- If only one scheme was tested on a device, say so in the README and the depiction.
-- Take the README/depiction screenshots yourself with `aic screenshot`.
 - **Repeatable test harness over blind taps:** list rows reorder between runs, so add a one-shot
   debug user default to the app (e.g. `debugAutoConnect -string <target>`, consumed on read) and
   drive build -> deploy -> trigger -> soak -> screenshots -> logs -> metrics line from one script.
@@ -167,40 +171,12 @@ Full command list and lessons: [reference/aic.md](reference/aic.md).
 When porting an Apple codec/protocol, build an oracle first and validate bit-exact on real
 captures: [references/apple-private-oracle.md](references/apple-private-oracle.md).
 
-## 4. GitHub (after the user's yes)
+## 4. Publishing (GitHub, README, APT repo)
 
-```bash
-gh repo create <github>/<Project> --public --description "..." --homepage "<apt_repo_url>" --source . --push
-gh repo edit <github>/<Project> --add-topic jailbreak,ios-tweak,theos,...
-git tag v<version> && git push origin v<version>
-gh release create v<version> --title "<Name> <version>" -F notes.md --latest packages/*<version>*.deb
-```
-- Each release ships both `.deb` files and a descriptive changelog (never just "bug fixes"),
-  stating which scheme was tested on which device.
-- Screenshots in `docs/images/`, a demo video in `docs/demo.mp4`.
+Repo creation, README/LICENSE, releases, APT repo and Havoc kits live in the separate
+`ios-tweak-publishing` skill. Templates stay here: `apt-repo-template/`, `depiction-template/`.
 
-## 5. APT repo (optional, when the profile has one)
-
-A static folder served by GitHub Pages (or any web host). Start one from `apt-repo-template/`:
-`update.sh` needs `APT_REPO_URL` (and optionally `APT_REPO_NAME`) and `dpkg-scanpackages`, `xz`,
-`zstd`; put a shared banner at `assets/banner.png`.
-
-1. Copy both `.deb` files to `debs/` (keep old versions; `update.sh` uses `--multiversion`).
-2. Create `depictions/<id>/` with `icon.png`, `screenshots/`, `sileo.json` and `index.html` from
-   `depiction-template/`. Leave `"headerImage": ""` so `update.sh` fills in the shared banner.
-   Rows that do not fit get cut in Sileo: split long ones (e.g. Devices + Compatibility).
-3. List the package on the repo's `index.html`, run `./update.sh` (adds Depiction, SileoDepiction,
-   Icon and `Header:` fields; Sileo shows the banner from `Header:`), commit and push.
-4. Pages takes 1–2 minutes: check with `curl`, then refresh Sources in Sileo on the device with `aic`.
-5. **Preview before publishing**: copy the repo to a temp folder, replace the base URL with
-   `http://<mac-ip>:8765`, run `update.sh` there, serve it with `python3 -m http.server 8765 --bind <mac-ip>`,
-   then `aic open "sileo://source/http://<mac-ip>:8765/"` and `aic open "sileo://package/<id>"`.
-   Afterwards remove that entry from `/var/jb/etc/apt/sources.list.d/sileo.sources` (back it up
-   first) and stop the server.
-6. On each new version, update the version and changelog in `sileo.json` and `index.html`. The
-   changes go only in the Changelog tab.
-
-## 6. Local capabilities & contributing back
+## 5. Local capabilities & contributing back
 
 Both this skill and `AgenticiDeviceControl` are open to community contributions while keeping each
 developer's local setup safe and private.
